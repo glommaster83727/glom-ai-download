@@ -1,7 +1,1813 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glom AI — 사고의 흐름을 설계하는 학습 워크스페이스</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #070908;
+      --bg-elevated: #0d110f;
+      --bg-panel: #111613;
+      --bg-card: rgba(20, 26, 23, 0.72);
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --border-strong: rgba(255, 255, 255, 0.13);
+      --border-emerald: rgba(16, 185, 129, 0.38);
+      --emerald-400: #34d399;
+      --emerald-500: #10b981;
+      --emerald-600: #059669;
+      --text-primary: #f4f7f5;
+      --text-secondary: #98a49e;
+      --text-tertiary: #636f69;
+      --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      overflow-x: hidden;
+      line-height: 1.6;
+      background-color: var(--bg-base);
+    }
+
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 75% 45% at 50% -10%, rgba(16, 185, 129, 0.16), transparent 65%),
+        radial-gradient(circle at 82% 28%, rgba(52, 211, 153, 0.045), transparent 42%),
+        linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.6) 65%, rgba(0,0,0,0.15) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.6) 65%, rgba(0,0,0,0.15) 100%);
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* 상단 GNB */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(7, 9, 8, 0.76);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+    }
+
+    .nav-inner {
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 16.5px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(16, 185, 129, 0.04));
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 16px rgba(16, 185, 129, 0.2);
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-menu a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: color 0.18s ease;
+    }
+
+    .nav-menu a:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .release-pill {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--emerald-400);
+      background: rgba(16, 185, 129, 0.09);
+      border: 1px solid rgba(16, 185, 129, 0.26);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .nav-cta {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: #04120b;
+      background: var(--text-primary);
+      padding: 7px 14px;
+      border-radius: 8px;
+      transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .nav-cta:hover {
+      background: var(--emerald-400);
+      transform: translateY(-1px);
+    }
+
+    /* 히어로 섹션 */
+    .hero {
+      padding: 96px 0 64px;
+      text-align: center;
+      position: relative;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 5px 13px 5px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border-strong);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    .kicker-tag {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald-400);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .hero h1 {
+      font-size: clamp(36px, 5.6vw, 62px);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.035em;
+      max-width: 820px;
+      margin: 0 auto 22px;
+      background: linear-gradient(180deg, #ffffff 30%, #9cb0a6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      max-width: 610px;
+      margin: 0 auto 40px;
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .btn-primary {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 30px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #22c583 0%, #10b981 100%);
+      color: #03110a;
+      font-size: 15.5px;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: -0.01em;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        0 14px 34px -6px rgba(16, 185, 129, 0.42);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.22s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 20px 42px -6px rgba(16, 185, 129, 0.52);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 15px 24px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.075);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .spec-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .spec-strip span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 인터랙티브 데스크톱 워크스페이스 시뮬레이터 */
+    .workspace-stage {
+      margin: 24px auto 128px;
+      perspective: 1400px;
+    }
+
+    .window-shell {
+      background: #0e1210;
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.6),
+        0 40px 100px -20px rgba(0, 0, 0, 0.85),
+        0 0 80px -20px rgba(16, 185, 129, 0.16);
+    }
+
+    .titlebar {
+      height: 42px;
+      padding: 0 16px;
+      background: #0a0d0c;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .traffic-lights {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tl {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #232b27;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .titlebar-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #121714;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .sim-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .sim-tab.active {
+      background: #1d2621;
+      color: var(--emerald-400);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    .titlebar-status {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    .app-layout {
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      min-height: 450px;
+      background: linear-gradient(180deg, #111613 0%, #111613 78%, rgba(16, 185, 129, 0.14) 100%);
+    }
+
+    .app-sidebar {
+      background: #0c100e;
+      border-right: 1px solid var(--border-subtle);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .side-group-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-tertiary);
+      padding: 0 10px 6px;
+      text-transform: uppercase;
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .side-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .side-btn:hover {
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--text-primary);
+    }
+
+    .side-btn.active {
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--emerald-400);
+      font-weight: 600;
+    }
+
+    .side-kbd {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-tertiary);
+    }
+
+    .saved-notes-box {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 12px;
+    }
+
+    .saved-note-item {
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .saved-note-item.new-flash {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald-400);
+      animation: fadeFlash 0.6s ease;
+    }
+
+    @keyframes fadeFlash {
+      0% { transform: translateX(-6px); opacity: 0; }
+      100% { transform: translateX(0); opacity: 1; }
+    }
+
+    .app-workspace {
+      padding: 24px 26px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .workspace-columns {
+      display: grid;
+      grid-template-columns: 1.2fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .chat-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: #1d2420;
+      border: 1px solid var(--border-strong);
+      padding: 9px 15px;
+      border-radius: 12px 12px 2px 12px;
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+
+    .msg-ai {
+      font-size: 13.5px;
+      line-height: 1.75;
+      color: #6ee7b7;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .msg-ai strong {
+      color: #a7f3d0;
+      font-weight: 700;
+    }
+
+    .intel-dock {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dock-card {
+      background: rgba(14, 19, 16, 0.86);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .dock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .vocab-row {
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .vocab-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .vocab-term {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--emerald-400);
+    }
+
+    .vocab-def {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: block;
+    }
+
+    .tool-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tool-chip {
+      border: 1px solid var(--border-strong);
+      background: #161d19;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 7px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tool-chip:hover,
+    .tool-chip.active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--emerald-500);
+      color: var(--emerald-400);
+    }
+
+    .tool-stage {
+      background: #0a0e0c;
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 12px;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .flashcard-sim {
+      cursor: pointer;
+      text-align: center;
+      padding: 10px;
+      border-radius: 8px;
+      background: linear-gradient(145deg, #131a16, #0d120f);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .flashcard-sim:hover {
+      border-color: var(--emerald-400);
+    }
+
+    .fc-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--emerald-400);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .fc-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .mindmap-sim {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .mm-root {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid var(--emerald-500);
+      color: var(--emerald-400);
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .mm-branches {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+    }
+
+    .mm-node {
+      background: #141b17;
+      border: 1px solid var(--border-strong);
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: var(--text-secondary);
+      position: relative;
+    }
+
+    .mm-node::before {
+      content: "─";
+      color: var(--emerald-500);
+      margin-right: 5px;
+    }
+
+    .note-saved-sim {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .save-action-btn {
+      border: none;
+      background: var(--emerald-500);
+      color: #04120b;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .app-prompt-bar {
+      background: #161c19;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-tertiary);
+    }
+
+    .mode-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mode-pill {
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      background: #0f1411;
+      color: var(--text-secondary);
+    }
+
+    .mode-pill.current {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald-400);
+      font-weight: 700;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    /* 섹션 공통 헤더 */
+    .section {
+      margin-bottom: 124px;
+    }
+
+    .section-head {
+      max-width: 660px;
+      margin: 0 auto 52px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--emerald-400);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .section-head h2 {
+      font-size: clamp(26px, 3.6vw, 38px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.22;
+      margin-bottom: 14px;
+    }
+
+    .section-head p {
+      font-size: 15.5px;
+      color: var(--text-secondary);
+    }
+
+    /* 벤토 그리드 */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+    }
+
+    .bento-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 30px 28px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bento-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(16, 185, 129, 0.11),
+        transparent 60%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .bento-card:hover {
+      border-color: var(--border-emerald);
+      transform: translateY(-3px);
+    }
+
+    .bento-card:hover::before {
+      opacity: 1;
+    }
+
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+
+    .bento-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--emerald-400);
+      margin-bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bento-card h3 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .bento-card p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .bento-visual {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(8, 11, 10, 0.72);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+    }
+
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 18px;
+    }
+
+    .chip {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border-subtle);
+      padding: 5px 10px;
+      border-radius: 7px;
+    }
+
+    /* API 연동 설명 패널 */
+    .api-guide-panel {
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.09) 0%, #0d120f 45%, #0a0d0c 100%);
+      border: 1px solid var(--border-emerald);
+      border-radius: 22px;
+      padding: 38px 34px;
+      margin-bottom: 124px;
+      box-shadow: 0 24px 60px -24px rgba(16, 185, 129, 0.22);
+    }
+
+    .api-guide-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+      padding-bottom: 24px;
+      margin-bottom: 26px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .api-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--emerald-400);
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .api-guide-top h2 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 6px;
+    }
+
+    .api-guide-top p {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      max-width: 680px;
+    }
+
+    .api-providers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .provider-card {
+      background: rgba(11, 15, 13, 0.88);
+      border: 1px solid var(--border-strong);
+      border-radius: 15px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .provider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .provider-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .provider-portal {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--emerald-400);
+    }
+
+    .provider-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .provider-steps li strong {
+      color: var(--text-primary);
+    }
+
+    .provider-foot {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-tertiary);
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* 학습 루틴 */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .pipe-step {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 28px 24px;
+    }
+
+    .pipe-index {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--emerald-400);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 3px 9px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 16px;
+    }
+
+    .pipe-step h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 9px;
+      letter-spacing: -0.015em;
+    }
+
+    .pipe-step p {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* 설치 안내 */
+    .deploy-panel {
+      background: linear-gradient(180deg, #0f1412 0%, #0b0e0d 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 40px 36px;
+      margin-bottom: 124px;
+    }
+
+    .deploy-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-bottom: 26px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 28px;
+    }
+
+    .deploy-top h2 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .deploy-top p {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .deploy-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .d-step {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .d-step code {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--emerald-400);
+      background: rgba(16, 185, 129, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .d-step h4 {
+      font-size: 15px;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .d-step p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    /* FAQ + 강조 API 발급 가이드 */
+    .faq-wrap {
+      max-width: 840px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    details {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 18px 22px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    details[open] {
+      border-color: var(--border-emerald);
+      background: #101613;
+    }
+
+    details.featured-faq {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, #0e1411 100%);
+      box-shadow: 0 12px 32px -16px rgba(16, 185, 129, 0.3);
+    }
+
+    summary {
+      list-style: none;
+      cursor: pointer;
+      font-size: 15.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .faq-q-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hot-badge {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #04120b;
+      background: var(--emerald-400);
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-family: var(--mono);
+      font-size: 18px;
+      color: var(--emerald-400);
+      transition: transform 0.2s ease;
+    }
+
+    details[open] summary::after {
+      transform: rotate(45deg);
+    }
+
+    .faq-body {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .faq-api-blocks {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .faq-api-box {
+      background: #090c0b;
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 14px;
+    }
+
+    .faq-api-box h4 {
+      font-size: 14px;
+      color: var(--emerald-400);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .faq-api-box ol {
+      padding-left: 16px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .security-note {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      font-size: 12.5px;
+      color: #a7f3d0;
+    }
+
+    /* 엔딩 CTA */
+    .closing-banner {
+      position: relative;
+      text-align: center;
+      padding: 68px 28px;
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.2), transparent 65%),
+        var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      margin-bottom: 84px;
+      overflow: hidden;
+    }
+
+    .closing-banner h2 {
+      font-size: clamp(26px, 3.8vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+
+    .closing-banner p {
+      color: var(--text-secondary);
+      font-size: 15.5px;
+      max-width: 520px;
+      margin: 0 auto 30px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 32px 0 48px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--text-tertiary);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 860px) {
+      .nav-menu { display: none; }
+      .app-layout { grid-template-columns: 1fr; }
+      .app-sidebar { display: none; }
+      .workspace-columns { grid-template-columns: 1fr; }
+      .span-7, .span-5 { grid-column: span 12; }
+      .api-providers-grid, .pipeline, .deploy-steps, .faq-api-blocks { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
 <body>
-  <h1>Glom AI 다운로드</h1>
-  <a href="https://github.com/glommaster83727/glom-ai-download/releases/download/v1.0.0/dist.zip" download="Glom.zip">다운로드</a>
+  <div class="ambient-canvas"></div>
+
+  <header>
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a9 9 0 1 0 9 9h-9" />
+          </svg>
+        </span>
+        Glom AI
+      </a>
+
+      <nav class="nav-menu">
+        <a href="#workspace">워크스페이스</a>
+        <a href="#intelligence">지능형 엔진</a>
+        <a href="#api-guide">API 연동</a>
+        <a href="#install">설치 안내</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-right">
+        <span class="release-pill">v1.0.0</span>
+        <a href="https://github.com/glommaster83727/glom-ai-download/releases/download/v1.0.0/dist.zip" download="Glom.zip" class="nav-cta">다운로드</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 히어로 -->
+    <section class="hero reveal">
+      <div class="kicker">
+        <span class="kicker-tag">BYOK API SUPPORT</span>
+        내 AI API 키를 연결해 쓰는 학생 맞춤형 학습 워크스페이스
+      </div>
+      <h1>질문에서 끝나지 않고,<br />기억에 남는 구조로 정리합니다</h1>
+      <p class="hero-sub">
+        API 키 기반으로 작동하며, 개념 설명과 동시에 어려운 어휘를 자동 추출하고 플래시카드·마인드맵·학습 노트로 즉시 정리해 줍니다.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn-primary" href="https://github.com/glommaster83727/glom-ai-download/releases/download/v1.0.0/dist.zip" download="Glom.zip">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Windows용 다운로드 (Glom.zip)
+        </a>
+        <a class="btn-secondary" href="#faq-api">API 키 발급 방법 보기</a>
+      </div>
+
+      <div class="spec-strip">
+        <span>API 키 연동 방식</span>
+        <span>·</span>
+        <span>Windows 10 / 11 (64-bit)</span>
+        <span>·</span>
+        <span>무설치 포터블 실행</span>
+      </div>
+    </section>
+
+    <!-- 인터랙티브 워크스페이스 시뮬레이터 -->
+    <section id="workspace" class="workspace-stage reveal">
+      <div class="window-shell">
+        <div class="titlebar">
+          <div class="traffic-lights">
+            <span class="tl"></span>
+            <span class="tl"></span>
+            <span class="tl"></span>
+          </div>
+          <div class="titlebar-tabs" id="subjectTabs">
+            <button type="button" class="sim-tab active" data-subject="logic">논리 · 국어 예시</button>
+            <button type="button" class="sim-tab" data-subject="science">과학 · 광합성 예시</button>
+            <button type="button" class="sim-tab" data-subject="math">수학 · 인수분해 예시</button>
+          </div>
+          <span class="titlebar-status">MODE: INTELLIGENT</span>
+        </div>
+
+        <div class="app-layout">
+          <aside class="app-sidebar">
+            <div>
+              <div class="side-group-label">학습 모드</div>
+              <div class="side-nav">
+                <div class="side-btn active"><span>일반 채팅</span><span class="side-kbd">01</span></div>
+                <div class="side-btn"><span>문제풀기</span><span class="side-kbd">02</span></div>
+                <div class="side-btn"><span>오답복습</span><span class="side-kbd">03</span></div>
+                <div class="side-btn"><span>약점확인</span><span class="side-kbd">04</span></div>
+              </div>
+            </div>
+
+            <div class="saved-notes-box">
+              <div class="side-group-label">저장된 노트</div>
+              <div id="savedNoteList">
+                <div class="saved-note-item">• 삼단논법 핵심 구조 정리</div>
+                <div class="saved-note-item">• 이차방정식 근의 공식 유도</div>
+              </div>
+            </div>
+          </aside>
+
+          <div class="app-workspace">
+            <div class="workspace-columns">
+              <div class="chat-stream" id="chatStream"></div>
+
+              <div class="intel-dock">
+                <div class="dock-card">
+                  <div class="dock-header">
+                    <span>어려운 단어 자동 추출</span>
+                    <span style="color:var(--emerald-400); font-family:var(--mono); font-size:10.5px;">AUTO EXTRACT</span>
+                  </div>
+                  <div id="vocabContainer"></div>
+                </div>
+
+                <div class="dock-card">
+                  <div class="dock-header">
+                    <span>이해도구</span>
+                    <span style="font-size:10.5px; color:var(--text-tertiary);">직접 클릭해 보세요</span>
+                  </div>
+                  <div class="tool-bar" id="toolBar">
+                    <button type="button" class="tool-chip active" data-tool="flashcard">단어 플래시카드</button>
+                    <button type="button" class="tool-chip" data-tool="mindmap">마인드맵</button>
+                    <button type="button" class="tool-chip" data-tool="note">노트에 저장</button>
+                  </div>
+                  <div class="tool-stage" id="toolStage"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="app-prompt-bar">
+              <span>궁금한 개념이나 교과서 지문을 입력해 보세요</span>
+              <div class="mode-pills">
+                <span class="mode-pill">검색</span>
+                <span class="mode-pill">대화형</span>
+                <span class="mode-pill current">지능형</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 지능형 엔진 벤토 그리드 -->
+    <section id="intelligence" class="section reveal">
+      <div class="section-head">
+        <span class="eyebrow">INTELLIGENT LEARNING ENGINE</span>
+        <h2>답변을 읽는 데서 멈추지 않는<br />4가지 지능형 이해도구</h2>
+        <p>지능형 모드로 질문하면 AI가 설명과 동시에 어휘 분석, 암기 카드, 개념 구조도, 노트 아카이빙까지 한 화면에 구성합니다.</p>
+      </div>
+
+      <div class="bento-grid">
+        <article class="bento-card span-7">
+          <div>
+            <span class="bento-meta">01 · CONTEXTUAL VOCABULARY</span>
+            <h3>어려운 단어 자동 추출 및 학생 눈높이 풀이</h3>
+            <p>설명 본문에 등장하는 교과서 핵심 용어나 낯선 한자어를 실시간으로 감지해, 맥락에 맞는 쉬운 뜻풀이를 우측 패널에 자동 정리합니다.</p>
+          </div>
+          <div class="bento-visual" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <strong style="color:var(--emerald-400); display:block;">전제 (Premise)</strong>
+              <span style="color:var(--text-secondary);">결론을 내리기 위해 먼저 내세우는 기본 바탕 문장</span>
+            </div>
+            <span class="release-pill">자동 감지됨</span>
+          </div>
+        </article>
+
+        <article class="bento-card span-5">
+          <div>
+            <span class="bento-meta">02 · ACTIVE RECALL</span>
+            <h3>원클릭 단어 플래시카드</h3>
+            <p>추출된 핵심 어휘와 개념 정의를 즉시 앞·뒷면 암기 카드로 변환해, 스스로 뜻을 떠올리며 반복 암기할 수 있습니다.</p>
+          </div>
+          <div class="tag-cloud">
+            <span class="chip">앞면 용어 제시</span>
+            <span class="chip">클릭 반전 확인</span>
+            <span class="chip">즉시 암기 테스트</span>
+          </div>
+        </article>
+
+        <article class="bento-card span-5">
+          <div>
+            <span class="bento-meta">03 · CONCEPT MAPPING</span>
+            <h3>구조화 마인드맵 시각화</h3>
+            <p>줄글로 읽으면 헷갈리는 원인과 결과, 상위·하위 개념의 연결 구조를 한눈에 들어오는 마인드맵으로 펼쳐 보여줍니다.</p>
+          </div>
+          <div class="tag-cloud">
+            <span class="chip">핵심 개념 중심 분기</span>
+            <span class="chip">인과·단계 구조화</span>
+          </div>
+        </article>
+
+        <article class="bento-card span-7">
+          <div>
+            <span class="bento-meta">04 · INSTANT ARCHIVING</span>
+            <h3>학습 노트에 원클릭 저장</h3>
+            <p>이해가 끝난 AI 해설과 핵심 정리를 버튼 한 번으로 앱 내부 학습 노트에 저장해 시험 직전 빠르게 복습할 수 있습니다.</p>
+          </div>
+          <div class="bento-visual" style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="color:var(--text-secondary);">노트 저장소 → <strong style="color:var(--text-primary);">삼단논법 핵심 구조 정리</strong></span>
+            <span style="color:var(--emerald-400); font-weight:700;">저장 완료 ✓</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- API 연동 안내 섹션 -->
+    <section id="api-guide" class="api-guide-panel reveal">
+      <div class="api-guide-top">
+        <div>
+          <span class="api-badge">API KEY CONNECTION</span>
+          <h2>이 앱은 AI API 키를 사용해 동작합니다</h2>
+          <p>
+            Glom AI는 사용자가 직접 발급한 AI API 키를 연결해 실시간 개념 설명, 어려운 단어 추출, 플래시카드·마인드맵 생성, 문제풀이를 수행합니다. 아래 대표 3개 서비스 중 원하는 곳에서 API 키를 발급해 사용하세요.
+          </p>
+        </div>
+        <a href="#faq-api" class="btn-secondary" style="padding:11px 18px; font-size:13.5px;">FAQ에서 상세 보기 ↓</a>
+      </div>
+
+      <div class="api-providers-grid">
+        <div class="provider-card">
+          <div>
+            <div class="provider-head">
+              <span class="provider-name">1. Gemini API</span>
+              <span class="provider-portal">aistudio.google.com</span>
+            </div>
+            <ol class="provider-steps">
+              <li><strong>Google AI Studio</strong> 접속 후 로그인</li>
+              <li>좌측 <strong>Get API key</strong> 메뉴 선택</li>
+              <li><strong>Create API key</strong> 클릭 후 프로젝트 선택</li>
+              <li>생성된 키 복사 후 앱에 입력</li>
+            </ol>
+          </div>
+          <div class="provider-foot">Google AI Studio · API Keys</div>
+        </div>
+
+        <div class="provider-card">
+          <div>
+            <div class="provider-head">
+              <span class="provider-name">2. ChatGPT (OpenAI) API</span>
+              <span class="provider-portal">platform.openai.com</span>
+            </div>
+            <ol class="provider-steps">
+              <li><strong>OpenAI Platform</strong> 접속 후 로그인</li>
+              <li>좌측 <strong>API keys</strong> 메뉴로 이동</li>
+              <li><strong>+ Create new secret key</strong> 클릭</li>
+              <li>발급된 키를 복사해 안전한 곳에 보관</li>
+            </ol>
+          </div>
+          <div class="provider-foot">OpenAI Platform · API keys</div>
+        </div>
+
+        <div class="provider-card">
+          <div>
+            <div class="provider-head">
+              <span class="provider-name">3. Claude (Anthropic) API</span>
+              <span class="provider-portal">console.anthropic.com</span>
+            </div>
+            <ol class="provider-steps">
+              <li><strong>Anthropic Console</strong> 접속 후 로그인</li>
+              <li>설정 또는 좌측 <strong>API Keys</strong> 메뉴 선택</li>
+              <li><strong>Create Key</strong> 클릭 후 키 이름 지정</li>
+              <li>생성된 키를 복사해 앱 설정에 적용</li>
+            </ol>
+          </div>
+          <div class="provider-foot">Anthropic Console · API Keys</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 학습 루틴 -->
+    <section id="workflow" class="section reveal">
+      <div class="section-head">
+        <span class="eyebrow">STUDY ARCHITECTURE</span>
+        <h2>예습부터 약점 보완까지 이어지는 학습 설계</h2>
+        <p>사이드바의 전용 학습 모드를 통해 이해·훈련·복습의 전 과정을 하나의 데스크톱 앱에서 완결합니다.</p>
+      </div>
+
+      <div class="pipeline">
+        <div class="pipe-step">
+          <span class="pipe-index">STEP 01 · 이해</span>
+          <h3>지능형 개념 학습 & 노트 저장</h3>
+          <p>모르는 개념을 지능형 모드로 질문해 쉬운 설명과 어휘 풀이를 확인하고, 마인드맵과 플래시카드로 익힌 뒤 노트에 저장합니다.</p>
+        </div>
+
+        <div class="pipe-step">
+          <span class="pipe-index">STEP 02 · 적용</span>
+          <h3>단원별 단계적 문제풀기</h3>
+          <p>방금 익힌 개념을 실제 문제에 적용할 수 있도록 맞춤형 연습 문제를 풀며 풀이 과정의 빈틈을 점검합니다.</p>
+        </div>
+
+        <div class="pipe-step">
+          <span class="pipe-index">STEP 03 · 보완</span>
+          <h3>오답복습 & 약점확인</h3>
+          <p>틀린 문제만 모아 원인을 다시 분석하고, 누적된 학습 기록에서 자주 막히는 취약 단원을 확인해 집중 보완합니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 설치 및 실행 안내 -->
+    <section id="install" class="deploy-panel reveal">
+      <div class="deploy-top">
+        <div>
+          <h2>설치 및 실행 가이드</h2>
+          <p>별도의 런타임이나 복잡한 환경 설정 없이 압축 해제 후 즉시 실행됩니다.</p>
+        </div>
+        <a class="btn-primary" style="padding:12px 22px; font-size:14px;" href="https://github.com/glommaster83727/glom-ai-download/releases/download/v1.0.0/dist.zip" download="Glom.zip">
+          Glom.zip 받기
+        </a>
+      </div>
+
+      <div class="deploy-steps">
+        <div class="d-step">
+          <h4>1. 배포 파일 다운로드</h4>
+          <p>상단 다운로드 버튼을 눌러 <code>Glom.zip</code> 패키지를 PC에 저장합니다.</p>
+        </div>
+        <div class="d-step">
+          <h4>2. 원하는 위치에 압축 해제</h4>
+          <p>바탕화면이나 문서 폴더 등에 <code>Glom.zip</code>의 압축을 모두 풉니다.</p>
+        </div>
+        <div class="d-step">
+          <h4>3. 실행 파일 열기</h4>
+          <p>압축이 풀린 폴더 내부의 <code>Glom AI</code> 실행 파일을 더블클릭해 바로 시작합니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ (API 키 발급 방법 강조 포함) -->
+    <section id="faq" class="section reveal">
+      <div class="section-head">
+        <span class="eyebrow">FREQUENTLY ASKED QUESTIONS</span>
+        <h2>가장 많이 묻는 질문</h2>
+        <p>API 키 사용 방식과 Gemini · ChatGPT · Claude API 발급 절차를 한눈에 확인하세요.</p>
+      </div>
+
+      <div class="faq-wrap">
+        <details id="faq-api" class="featured-faq" open>
+          <summary>
+            <span class="faq-q-left">
+              <span class="hot-badge">필독 · API 발급</span>
+              <span>Gemini · ChatGPT · Claude API 키는 각각 어떻게 발급받나요?</span>
+            </span>
+          </summary>
+          <div class="faq-body">
+            <p>
+              Glom AI는 <strong>API 키를 연결해 AI 기능을 사용하는 구조</strong>입니다. 사용하는 AI 서비스에 맞춰 아래 3가지 중 하나(또는 여러 개)의 API 키를 발급받으세요.
+            </p>
+
+            <div class="faq-api-blocks">
+              <div class="faq-api-box">
+                <h4>
+                  <span>1. Gemini API</span>
+                  <span style="font-family:var(--mono); font-size:10.5px;">Google</span>
+                </h4>
+                <ol>
+                  <li><strong>Google AI Studio</strong>(aistudio.google.com)에 Google 계정으로 로그인합니다.</li>
+                  <li>좌측 메뉴에서 <strong>Get API key</strong>를 클릭합니다.</li>
+                  <li><strong>Create API key</strong>를 누르고 프로젝트를 선택합니다.</li>
+                  <li>생성된 API 키를 복사해 앱에 입력합니다.</li>
+                </ol>
+              </div>
+
+              <div class="faq-api-box">
+                <h4>
+                  <span>2. ChatGPT API</span>
+                  <span style="font-family:var(--mono); font-size:10.5px;">OpenAI</span>
+                </h4>
+                <ol>
+                  <li><strong>OpenAI Platform</strong>(platform.openai.com)에 접속해 로그인합니다.</li>
+                  <li>좌측 메뉴의 <strong>API keys</strong>로 이동합니다.</li>
+                  <li><strong>+ Create new secret key</strong> 버튼을 눌러 키를 만듭니다.</li>
+                  <li>화면에서 키를 복사한 뒤 안전한 곳에 저장하고 사용합니다.</li>
+                </ol>
+              </div>
+
+              <div class="faq-api-box">
+                <h4>
+                  <span>3. Claude API</span>
+                  <span style="font-family:var(--mono); font-size:10.5px;">Anthropic</span>
+                </h4>
+                <ol>
+                  <li><strong>Anthropic Console</strong>(console.anthropic.com)에 접속해 로그인합니다.</li>
+                  <li>좌측 메뉴 또는 설정에서 <strong>API Keys</strong> 항목을 엽니다.</li>
+                  <li><strong>Create Key</strong> 버튼을 클릭하고 키 이름을 입력합니다.</li>
+                  <li>발급된 API 키를 복사해 앱 설정에 붙여넣습니다.</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="security-note">
+              <strong>보안 안내:</strong> 발급받은 API 키는 개인 PC 앱 설정에서만 사용하고, 공개 웹페이지 코드나 GitHub 저장소에는 절대 직접 올리지 마세요.
+            </div>
+          </div>
+        </details>
+
+        <details>
+          <summary>대화형 모드와 지능형 모드는 언제 구분해서 쓰나요?</summary>
+          <div class="faq-body">
+            빠른 질문과 답변이 필요할 때는 <strong>대화형</strong> 모드를, 개념 설명과 함께 어려운 단어 풀이·단어 플래시카드·마인드맵·노트 저장 기능까지 한 번에 쓰고 싶을 때는 <strong>지능형</strong> 모드를 선택하면 됩니다.
+          </div>
+        </details>
+
+        <details>
+          <summary>어떤 운영체제에서 실행되나요?</summary>
+          <div class="faq-body">
+            Windows 10 및 Windows 11(64비트) 환경에서 지원되며, <code>Glom.zip</code> 압축 해제 후 실행 파일을 열어 바로 사용할 수 있습니다.
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 엔딩 CTA -->
+    <section class="closing-banner reveal">
+      <h2>공부에만 집중할 수 있는 환경을 열어보세요</h2>
+      <p>API 키를 연결하고 개념 설명, 플래시카드, 마인드맵, 노트 저장까지 한 번에 시작하세요.</p>
+      <a class="btn-primary" href="https://github.com/glommaster83727/glom-ai-download/releases/download/v1.0.0/dist.zip" download="Glom.zip">
+        Windows용 Glom AI 무료 다운로드
+      </a>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>Glom AI — Student Learning Workspace</span>
+      <span style="font-family:var(--mono); font-size:12px;">Release v1.0.0 · API Key Supported</span>
+    </div>
+  </footer>
+
+  <script>
+    const presets = {
+      logic: {
+        question: "삼단논법에 대해서 설명해줘",
+        answer: `
+          <p><strong>삼단논법</strong>은 두 개의 참인 전제(이유)를 바탕으로 하나의 새로운 결론을 이끌어내는 논리 전개 방식이야.</p>
+          <p>1. <strong>대전제</strong>: 모든 사람은 죽는다. (일반적인 사실)</p>
+          <p>2. <strong>소전제</strong>: 소크라테스는 사람이다. (구체적인 사실)</p>
+          <p>3. <strong>결론</strong>: 그러므로 소크라테스는 죽는다. (새로운 결론)</p>
+        `,
+        vocab: [
+          { term: "삼단논법", def: "세 단계로 나누어 올바른 결론을 이끌어내는 논리 방법" },
+          { term: "전제", def: "결론을 내리기 위해 먼저 내세우는 기본 바탕 문장" },
+          { term: "논리", def: "말이나 글의 이치에 맞는 됨됨이 또는 생각의 흐름" }
+        ],
+        flashcard: { front: "삼단논법 (Syllogism)", back: "대전제와 소전제 두 근거를 통해 필연적 결론을 도출하는 연역 추론" },
+        mindmap: { root: "삼단논법", nodes: ["대전제 (보편 원리)", "소전제 (개별 사례)", "결론 도출"] },
+        noteTitle: "삼단논법 핵심 구조 정리"
+      },
+      science: {
+        question: "광합성의 명반응과 암반응 차이가 뭐야?",
+        answer: `
+          <p><strong>광합성</strong>은 빛에너지를 이용해 포도당을 만드는 과정으로, 빛의 직접 필요 여부에 따라 두 단계로 나뉘어.</p>
+          <p>1. <strong>명반응</strong>: 엽록체 틸라코이드에서 빛을 받아 ATP와 NADPH를 생성해.</p>
+          <p>2. <strong>암반응(캘빈 회로)</strong>: 스트로마에서 명반응 산물을 써서 이산화탄소를 포도당으로 고정해.</p>
+        `,
+        vocab: [
+          { term: "틸라코이드", def: "엽록체 내부에 납작하게 겹쳐진 막 구조로 명반응이 일어나는 곳" },
+          { term: "스트로마", def: "엽록체 내부를 채우고 있는 기질 부분으로 암반응이 진행되는 공간" },
+          { term: "탄소 고정", def: "기체 상태의 이산화탄소를 유기물 형태로 결합시키는 반응" }
+        ],
+        flashcard: { front: "명반응 vs 암반응 장소", back: "명반응: 틸라코이드 막 / 암반응(캘빈 회로): 스트로마" },
+        mindmap: { root: "광합성", nodes: ["명반응 (빛 필요 → ATP)", "암반응 (CO₂ → 포도당)", "엽록체 내 분업"] },
+        noteTitle: "광합성 명반응·암반응 비교"
+      },
+      math: {
+        question: "인수분해를 왜 배우고 어떻게 접근해야 해?",
+        answer: `
+          <p><strong>인수분해</strong>는 하나의 다항식을 두 개 이상의 다항식의 곱으로 나타내는 과정이야. 고차방정식의 해를 구할 때 핵심 도구로 쓰여.</p>
+          <p>1. <strong>공통인수 묶기</strong>: 모든 항에 공통으로 들어있는 문자·수를 가장 먼저 묶어내.</p>
+          <p>2. <strong>곱셈공식 역이용</strong>: 완전제곱식, 합차공식 형태인지 항의 개수로 판단해.</p>
+        `,
+        vocab: [
+          { term: "인수", def: "하나의 다항식을 곱으로 표현했을 때 그 곱을 이루는 각각의 식" },
+          { term: "공통인수", def: "다항식의 각 항에 공통으로 곱해져 있는 인수" },
+          { term: "합차공식", def: "제곱의 차 a² - b² 을 (a+b)(a-b) 꼴로 분해하는 공식" }
+        ],
+        flashcard: { front: "인수분해 풀이 1순위", back: "공식을 쓰기 전, 모든 항의 '공통인수'를 먼저 묶어낸다" },
+        mindmap: { root: "인수분해", nodes: ["1단계: 공통인수 추출", "2단계: 항 개수별 공식", "활용: 방정식 해 구하기"] },
+        noteTitle: "인수분해 접근 우선순위"
+      }
+    };
+
+    let currentSubject = "logic";
+    let currentTool = "flashcard";
+    let isCardFlipped = false;
+
+    const chatStream = document.getElementById("chatStream");
+    const vocabContainer = document.getElementById("vocabContainer");
+    const toolStage = document.getElementById("toolStage");
+    const savedNoteList = document.getElementById("savedNoteList");
+
+    function renderWorkspace() {
+      const data = presets[currentSubject];
+      chatStream.innerHTML = `
+        <div class="msg-user">${data.question}</div>
+        <div class="msg-ai">${data.answer}</div>
+      `;
+
+      vocabContainer.innerHTML = data.vocab.map(v => `
+        <div class="vocab-row">
+          <span class="vocab-term">${v.term}</span>
+          <span class="vocab-def">${v.def}</span>
+        </div>
+      `).join("");
+
+      renderToolStage();
+    }
+
+    function renderToolStage() {
+      const data = presets[currentSubject];
+      if (currentTool === "flashcard") {
+        toolStage.innerHTML = `
+          <div class="flashcard-sim" id="fcCard">
+            <span class="fc-label">${isCardFlipped ? "BACK · 뜻풀이 (클릭해 뒤집기)" : "FRONT · 핵심 용어 (클릭해 확인)"}</span>
+            <div class="fc-text">${isCardFlipped ? data.flashcard.back : data.flashcard.front}</div>
+          </div>
+        `;
+        document.getElementById("fcCard").addEventListener("click", () => {
+          isCardFlipped = !isCardFlipped;
+          renderToolStage();
+        });
+      } else if (currentTool === "mindmap") {
+        toolStage.innerHTML = `
+          <div class="mindmap-sim">
+            <div class="mm-root">${data.mindmap.root}</div>
+            <div class="mm-branches">
+              ${data.mindmap.nodes.map(n => `<div class="mm-node">${n}</div>`).join("")}
+            </div>
+          </div>
+        `;
+      } else if (currentTool === "note") {
+        toolStage.innerHTML = `
+          <div class="note-saved-sim">
+            <span>'<strong>${data.noteTitle}</strong>' 요약본을 노트에 보관합니다.</span>
+            <button type="button" class="save-action-btn" id="triggerSaveBtn">지금 저장</button>
+          </div>
+        `;
+        document.getElementById("triggerSaveBtn").addEventListener("click", (e) => {
+          e.target.textContent = "저장됨 ✓";
+          const item = document.createElement("div");
+          item.className = "saved-note-item new-flash";
+          item.textContent = `• ${data.noteTitle}`;
+          savedNoteList.prepend(item);
+          if (savedNoteList.children.length > 3) {
+            savedNoteList.lastElementChild.remove();
+          }
+        });
+      }
+    }
+
+    document.querySelectorAll("#subjectTabs .sim-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll("#subjectTabs .sim-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        currentSubject = tab.dataset.subject;
+        isCardFlipped = false;
+        renderWorkspace();
+      });
+    });
+
+    document.querySelectorAll("#toolBar .tool-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#toolBar .tool-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        currentTool = chip.dataset.tool;
+        isCardFlipped = false;
+        renderToolStage();
+      });
+    });
+
+    renderWorkspace();
+
+    document.querySelectorAll(".bento-card").forEach(card => {
+      card.addEventListener("pointermove", (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      });
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
 </body>
 </html>
