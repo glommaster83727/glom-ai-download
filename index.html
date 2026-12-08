@@ -4,19 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="J_jFKkUNNAIMzKCZFQtwEIBF_3IxEHfmTpMtbLOU_10" />
-  <title>Glom AI - 공부가 막힐 땐, Glom!</title>
+  <title>Glom AI – 공부가 막힐 땐, Glom!</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" rel="stylesheet" />
   <style>
     :root {
       --bg-base: #070908;
+      --bg-elevated: #0d110f;
       --bg-panel: #111613;
-      --bg-card: #151c18;
-      --border: rgba(16, 185, 129, 0.24);
+      --bg-card: rgba(20, 26, 23, 0.78);
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --border-strong: rgba(255, 255, 255, 0.13);
+      --border-emerald: rgba(16, 185, 129, 0.36);
+      --emerald-300: #6ee7b7;
       --emerald-400: #34d399;
       --emerald-500: #10b981;
+      --emerald-600: #059669;
       --text-primary: #f4f7f5;
-      --text-muted: #9aa8a0;
+      --text-secondary: #a7b5ad;
+      --text-muted: #74827a;
     }
 
     * {
@@ -25,184 +31,725 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: radial-gradient(circle at top, rgba(16, 185, 129, 0.14), transparent 50%), var(--bg-base);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 185, 129, 0.14), transparent 65%),
+        radial-gradient(circle at 85% 35%, rgba(16, 185, 129, 0.05), transparent 45%);
       color: var(--text-primary);
       line-height: 1.65;
-      padding: 48px 20px;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 780px;
-      margin: 0 auto;
-    }
-
-    .hero {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 36px 28px;
-      text-align: center;
-      margin-bottom: 24px;
-    }
-
-    .hero h1 {
-      font-size: clamp(1.6rem, 4vw, 2.3rem);
-      margin-bottom: 16px;
-      color: var(--emerald-400);
-    }
-
-    .greeting-box {
-      display: inline-block;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 20px;
-      margin-bottom: 18px;
-    }
-
-    .greeting-quote {
-      font-weight: 700;
-      font-size: 1.05rem;
-      margin-bottom: 4px;
-    }
-
-    .greeting-sub {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
-
-    .btn-download {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 13px 26px;
-      border-radius: 12px;
-      background: var(--emerald-500);
-      color: #05110b;
-      font-weight: 700;
+    a {
+      color: inherit;
       text-decoration: none;
     }
 
-    .btn-download:hover {
-      background: var(--emerald-400);
+    /* Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 9, 8, 0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
     }
 
-    .grid {
+    .nav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--emerald-500), var(--emerald-600));
+      color: #04100a;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-
-    .card h2 {
-      font-size: 1.05rem;
-      color: var(--emerald-400);
-      margin-bottom: 8px;
-    }
-
-    .card p {
-      color: var(--text-muted);
+      place-items: center;
+      font-weight: 900;
       font-size: 0.95rem;
     }
 
-    .section {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      margin-bottom: 24px;
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
     }
 
-    .section h2 {
-      font-size: 1.15rem;
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-cta {
+      padding: 8px 16px;
+      border-radius: 9px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid var(--border-emerald);
+      color: var(--emerald-400) !important;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+
+    .nav-cta:hover {
+      background: rgba(16, 185, 129, 0.2);
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 84px 0 64px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.09);
+      border: 1px solid var(--border-emerald);
+      color: var(--emerald-300);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 5vw, 3.3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.22;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 span {
       color: var(--emerald-400);
-      margin-bottom: 12px;
     }
 
-    .feature-list {
-      list-style: none;
+    .hero-desc {
+      max-width: 600px;
+      margin: 0 auto 28px;
+      color: var(--text-secondary);
+      font-size: 1.06rem;
+    }
+
+    .greeting-banner {
+      max-width: 480px;
+      margin: 0 auto 32px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-emerald);
+      border-radius: 16px;
+      padding: 18px 22px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .greeting-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--emerald-400);
+      flex-shrink: 0;
+    }
+
+    .greeting-text strong {
+      display: block;
+      font-size: 1rem;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .greeting-text span {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 30px;
+      border-radius: 12px;
+      background: var(--emerald-500);
+      color: #04110b;
+      font-weight: 700;
+      font-size: 1.02rem;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--emerald-400);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 15px 24px;
+      border-radius: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.98rem;
+      transition: border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--emerald-500);
+    }
+
+    .hero-meta {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* App UI Mockup Preview */
+    .preview-wrap {
+      margin-top: 48px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      overflow: hidden;
+      text-align: left;
+    }
+
+    .window-bar {
+      padding: 12px 18px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .window-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .window-body {
       display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: 290px;
+    }
+
+    .mock-sidebar {
+      border-right: 1px solid var(--border-subtle);
+      padding: 18px;
+      background: rgba(11, 15, 13, 0.7);
+      display: flex;
+      flex-direction: column;
       gap: 10px;
     }
 
-    .feature-list li {
-      background: var(--bg-card);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.96rem;
+    .mock-pill {
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.03);
     }
 
-    .footer {
+    .mock-pill.active {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--border-emerald);
+      color: var(--emerald-300);
+      font-weight: 600;
+    }
+
+    .mock-main {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .chat-bubble-ai {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px 18px;
+      max-width: 560px;
+      font-size: 0.93rem;
+      color: var(--text-primary);
+    }
+
+    .chat-bubble-ai .label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--emerald-400);
+      margin-bottom: 6px;
+    }
+
+    .mock-input {
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mock-send {
+      padding: 5px 12px;
+      border-radius: 7px;
+      background: var(--emerald-500);
+      color: #04100a;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    /* Sections */
+    section {
+      padding: 64px 0;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 620px;
+      margin: 0 auto 40px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--emerald-400);
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.6rem, 3.5vw, 2.1rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .section-header p {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+    }
+
+    /* Core Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 18px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 24px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-emerald);
+      transform: translateY(-2px);
+    }
+
+    .card-emoji {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: rgba(16, 185, 129, 0.11);
+      border: 1px solid var(--border-emerald);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      margin-bottom: 16px;
+    }
+
+    .feature-card h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .feature-card p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    /* Roadmap Section */
+    .roadmap-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 36px;
+    }
+
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .roadmap-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .roadmap-item .icon {
+      font-size: 1.35rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .roadmap-item h4 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--emerald-300);
+    }
+
+    .roadmap-item p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    /* Quick Start Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .step-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .step-num {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--emerald-400);
+      background: rgba(16, 185, 129, 0.12);
+      padding: 4px 10px;
+      border-radius: 7px;
+      margin-bottom: 12px;
+    }
+
+    .step-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .step-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    /* Bottom CTA */
+    .cta-panel {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.11), rgba(17, 22, 19, 0.95));
+      border: 1px solid var(--border-emerald);
+      border-radius: 24px;
+      padding: 48px 28px;
+      text-align: center;
+    }
+
+    .cta-panel h2 {
+      font-size: clamp(1.5rem, 3.5vw, 2rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .cta-panel p {
+      color: var(--text-secondary);
+      margin-bottom: 26px;
+      font-size: 1rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 36px 24px;
       text-align: center;
       color: var(--text-muted);
-      font-size: 0.92rem;
+      font-size: 0.88rem;
     }
 
-    .footer .tagline {
+    footer .motto {
       color: var(--text-primary);
-      font-weight: 600;
-      margin: 8px 0 6px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 720px) {
+      .nav-links a:not(.nav-cta) {
+        display: none;
+      }
+      .window-body {
+        grid-template-columns: 1fr;
+      }
+      .mock-sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+        flex-direction: row;
+        overflow-x: auto;
+      }
     }
   </style>
 </head>
 <body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-icon">G</span>
+        <span>Glom AI</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">특징</a>
+        <a href="#roadmap">예정 기능</a>
+        <a href="#guide">시작 방법</a>
+        <a href="https://github.com/glommaster83727/glom-ai-download/releases/download/v1.0.0/Glom.zip" class="nav-cta">다운로드</a>
+      </nav>
+    </div>
+  </header>
+
   <main class="container">
+    <!-- Hero -->
     <section class="hero">
-      <h1>✨ 공부가 막힐 땐, Glom! ✨</h1>
-      <div class="greeting-box">
-        <div class="greeting-quote">"OO님 안녕하세요! 어디부터 시작할까요?"</div>
-        <div class="greeting-sub">Glom이 내 이름을 부르며 맞아줘요 💚</div>
+      <div class="badge">✨ 공부가 막힐 땐, Glom! ✨</div>
+      <h1>외우기 전에, <span>이해부터!</span><br />나만의 데스크톱 공부 친구</h1>
+      <p class="hero-desc">
+        복잡한 가입 절차 없이 내 PC에서 바로 여는 차분한 학습 워크스페이스.<br />
+        지금 만들어지고 있는 공부 친구, Glom과 함께 시작하세요 💚
+      </p>
+
+      <div class="greeting-banner">
+        <span class="greeting-dot"></span>
+        <div class="greeting-text">
+          <strong>"OO님 안녕하세요! 어디부터 시작할까요?"</strong>
+          <span>Glom이 내 이름을 부르며 맞아줘요 💚</span>
+        </div>
       </div>
-      <div>
-        <a id="download-btn" class="btn-download" href="https://github.com/glommaster83727/glom-ai-download/releases/download/v1.0.0/Glom.zip">
-          Glom 다운로드 (.zip)
+
+      <div class="hero-actions">
+        <a href="https://github.com/glommaster83727/glom-ai-download/releases/download/v1.0.0/Glom.zip" class="btn-primary">
+          <span>Windows용 Glom 다운로드 (.zip)</span>
+        </a>
+        <a href="#guide" class="btn-secondary">
+          <span>실행 및 API 키 안내</span>
         </a>
       </div>
+      <div class="hero-meta">v1.0.0 · Windows 지원 · ※ Gemini API 키 필요</div>
+
+      <!-- App Preview Mockup -->
+      <div class="preview-wrap">
+        <div class="window-bar">
+          <div class="window-dots">
+            <span></span><span></span><span></span>
+          </div>
+          <span>Glom AI — Study Workspace</span>
+          <span>v1.0.0</span>
+        </div>
+        <div class="window-body">
+          <aside class="mock-sidebar">
+            <div class="mock-pill active">💬 개념 대화 학습</div>
+            <div class="mock-pill">📖 핵심 단어 정리</div>
+            <div class="mock-pill">🗺️ 마인드맵 (예정)</div>
+            <div class="mock-pill">✏️ 오답 · 약점 복습</div>
+          </aside>
+          <div class="mock-main">
+            <div class="chat-bubble-ai">
+              <div class="label">Glom AI</div>
+              "OO님 안녕하세요! 어디부터 시작할까요?"<br />
+              막히는 개념이나 헷갈리는 문제를 편하게 물어보세요. 단순 암기가 아니라 원리부터 차근차근 짚어드릴게요.
+            </div>
+            <div class="mock-input">
+              <span>궁금한 개념이나 문제를 입력해 보세요...</span>
+              <span class="mock-send">전송</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section class="grid">
-      <article class="card">
-        <h2>🌿 시작이 간단해요</h2>
-        <p>회원가입 없이 이름, 나이, API 키만 입력하면 끝!</p>
-      </article>
-      <article class="card">
-        <h2>🔑 API 키를 몰라도 괜찮아요</h2>
-        <p>버튼 하나만 누르면 발급 방법을 쉽게 알려줘요.</p>
-      </article>
-      <article class="card">
-        <h2>💾 한 번만 입력하세요</h2>
-        <p>Glom이 기억하니까 다음엔 바로 시작!</p>
-      </article>
-      <article class="card">
-        <h2>🖥️ 눈이 편한 디자인</h2>
-        <p>차분한 어두운 화면에 은은한 초록빛 포인트!</p>
-      </article>
+    <!-- Core Features -->
+    <section id="features">
+      <div class="section-header">
+        <span class="section-tag">WHY GLOM</span>
+        <h2>공부에만 집중할 수 있도록 가볍고 편하게</h2>
+        <p>불필요한 과정은 덜어내고, 매일 켜고 싶은 학습 환경을 담았습니다.</p>
+      </div>
+
+      <div class="cards-grid">
+        <article class="feature-card">
+          <div class="card-emoji">🌿</div>
+          <h3>시작이 간단해요</h3>
+          <p>회원가입 없이 이름, 나이, API 키만 입력하면 끝! 복잡한 계정 연동 없이 바로 공부할 수 있어요.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="card-emoji">🔑</div>
+          <h3>API 키를 몰라도 괜찮아요</h3>
+          <p>처음 써보더라도 걱정 마세요. 앱 안에서 버튼 하나만 누르면 발급 방법을 쉽게 알려줘요.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="card-emoji">💾</div>
+          <h3>한 번만 입력하세요</h3>
+          <p>입력한 이름과 설정을 Glom이 안전하게 기억하니까, 다음번에는 실행하자마자 바로 시작해요.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="card-emoji">🖥️</div>
+          <h3>눈이 편한 디자인</h3>
+          <p>오래 화면을 봐도 피로가 덜하도록 차분한 어두운 화면에 은은한 초록빛 포인트를 더했어요.</p>
+        </article>
+      </div>
     </section>
 
-    <section class="section">
-      <h2>🚀 앞으로 이런 기능이 찾아와요</h2>
-      <ul class="feature-list">
-        <li>💬 궁금한 걸 대화하듯 설명받기</li>
-        <li>📖 어려운 단어 바로 정리하기</li>
-        <li>🗺️ 마인드맵과 단어 카드로 이해하기</li>
-        <li>✏️ 문제 풀기, 오답 복습, 약점 확인</li>
-      </ul>
+    <!-- Upcoming Roadmap -->
+    <section id="roadmap">
+      <div class="roadmap-box">
+        <div class="section-header" style="margin-bottom: 12px;">
+          <span class="section-tag">COMING SOON</span>
+          <h2>🚀 앞으로 이런 기능이 찾아와요</h2>
+          <p>외우기 전에 이해부터 할 수 있도록, Glom은 계속 성장하고 있습니다.</p>
+        </div>
+
+        <div class="roadmap-grid">
+          <div class="roadmap-item">
+            <span class="icon">💬</span>
+            <h4>대화하듯 개념 설명받기</h4>
+            <p>궁금한 부분을 꼬리에 꼬리를 물고 질문하며 내 눈높이에 맞는 설명을 듣습니다.</p>
+          </div>
+
+          <div class="roadmap-item">
+            <span class="icon">📖</span>
+            <h4>어려운 단어 바로 정리하기</h4>
+            <p>교과서나 지문 속 낯선 용어의 핵심 뜻과 맥락을 한눈에 보기 쉽게 정리합니다.</p>
+          </div>
+
+          <div class="roadmap-item">
+            <span class="icon">🗺️</span>
+            <h4>마인드맵과 단어 카드</h4>
+            <p>개념 간의 연결 구조를 마인드맵으로 보고, 단어 카드로 자연스럽게 복습합니다.</p>
+          </div>
+
+          <div class="roadmap-item">
+            <span class="icon">✏️</span>
+            <h4>문제 풀기, 오답 복습, 약점 확인</h4>
+            <p>틀린 문제를 다시 점검하고 내가 자주 놓치는 약점 개념을 집중적으로 보완합니다.</p>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <footer class="footer">
-      <div class="tagline">외우기 전에, 이해부터!</div>
-      <div>지금 만들어지고 있는 공부 친구, Glom 💚</div>
-      <div style="margin-top: 8px;">※ Gemini API 키 필요</div>
-    </footer>
+    <!-- Guide -->
+    <section id="guide">
+      <div class="section-header">
+        <span class="section-tag">QUICK START</span>
+        <h2>3단계로 바로 실행하기</h2>
+        <p>압축을 풀고 실행한 뒤 초기 설정만 마치면 모든 준비가 끝납니다.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">STEP 01</span>
+          <h3>Glom.zip 다운로드 및 압축 해제</h3>
+          <p>상단 다운로드 버튼으로 받은 <strong>Glom.zip</strong> 파일의 압축을 원하는 폴더에 풀어주세요.</p>
+        </div>
+
+        <div class="step-card">
+          <span class="step-num">STEP 02</span>
+          <h3>실행 파일(.exe) 열기</h3>
+          <p>압축이 풀린 폴더 안의 <strong>Glom.exe</strong>를 실행합니다. Windows 보안 안내가 뜨면 '추가 정보 → 실행'을 눌러주세요.</p>
+        </div>
+
+        <div class="step-card">
+          <span class="step-num">STEP 03</span>
+          <h3>이름 · 나이 · Gemini API 키 입력</h3>
+          <p>첫 화면 안내에 따라 이름, 나이, Gemini API 키를 한 번만 입력하면 바로 학습을 시작할 수 있습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section>
+      <div class="cta-panel">
+        <h2>지금 만들어지고 있는 공부 친구, Glom 💚</h2>
+        <p>공부가 막힐 때 언제든 켜서 이해부터 시작해 보세요.</p>
+        <a href="https://github.com/glommaster83727/glom-ai-download/releases/download/v1.0.0/Glom.zip" class="btn-primary">
+          Glom.zip 다운로드 (v1.0.0)
+        </a>
+        <div class="hero-meta" style="margin-top: 14px;">※ Gemini API 키 필요 · Windows 데스크톱 전용</div>
+      </div>
+    </section>
   </main>
+
+  <footer>
+    <div class="motto">외우기 전에, 이해부터!</div>
+    <div>© 2026 Glom AI · Built for deeper understanding.</div>
+  </footer>
 </body>
 </html>
